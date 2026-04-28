@@ -1,0 +1,37 @@
+name: Server Tests
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/server-tests.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/server-tests.yml"
+
+jobs:
+  test-server:
+    runs-on: ubuntu-latest
+    container:
+      image: node:20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: apt-get update && apt-get install -y --no-install-recommends python3 make g++ libvips-dev
+
+      - name: Install dependencies in server directory
+        run: |
+          cd server
+          npm install
+
+      - name: Run tests in server directory
+        run: npm test
+        working-directory: ./server
